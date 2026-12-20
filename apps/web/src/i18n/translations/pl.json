@@ -15329,7 +15329,8 @@
     ["number"],
     " na hoście"
   ],
-  "02f1d50d9fd962cd": ["Otwórz repozytorium ", ["repository"]],
+  "c787133a6ad17862": ["Pokaż ", ["repository"], " w T3 Code"],
+  "e274b15943749109": ["Otwórz ", ["repository"], " w przeglądarce"],
   "2b55951478b71805": "Powrót do pull requestów",
   "48338ee42b00c5bc": "otrzymuje zmiany z",
   "552cd1d8b82c5688": "Karty pull requestów",
@@ -23387,6 +23388,8 @@
       "v": "v"
     }
   ],
+  "b3f11f03195b5d6b": "Tygodniowo",
+  "2a426c231f90b519": "Żaden dostawca nie zgłasza limitów użycia.",
   "bd552766bcbbe3b3": "Aplikacja desktopowa",
   "d34613bf880c6c24": "Nic do zaktualizowania",
   "9f1635a2f4fa4dad": [

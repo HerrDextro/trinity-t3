@@ -14192,7 +14192,8 @@
     ["number"],
     " sur l’hôte"
   ],
-  "02f1d50d9fd962cd": ["Ouvrir le dépôt ", ["repository"]],
+  "c787133a6ad17862": ["Afficher ", ["repository"], " dans T3 Code"],
+  "e274b15943749109": ["Ouvrir ", ["repository"], " dans le navigateur"],
   "2b55951478b71805": "Retour aux pull requests",
   "48338ee42b00c5bc": "reçoit les modifications de",
   "552cd1d8b82c5688": "Onglets de la pull request",
@@ -21879,6 +21880,8 @@
       "v": "v"
     }
   ],
+  "b3f11f03195b5d6b": "Hebdomadaire",
+  "2a426c231f90b519": "Aucun fournisseur ne signale de limites d'utilisation.",
   "bd552766bcbbe3b3": "App de bureau",
   "d34613bf880c6c24": "Rien à mettre à jour",
   "9f1635a2f4fa4dad": [

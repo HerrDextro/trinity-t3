@@ -14153,7 +14153,8 @@
     ["number"],
     " no host"
   ],
-  "02f1d50d9fd962cd": ["Abrir o repositório ", ["repository"]],
+  "c787133a6ad17862": ["Mostrar ", ["repository"], " no T3 Code"],
+  "e274b15943749109": ["Abrir ", ["repository"], " no navegador"],
   "2b55951478b71805": "Voltar aos pull requests",
   "48338ee42b00c5bc": "recebe alterações de",
   "552cd1d8b82c5688": "Abas do pull request",
@@ -21787,6 +21788,8 @@
       "v": "v"
     }
   ],
+  "b3f11f03195b5d6b": "Semanal",
+  "2a426c231f90b519": "Nenhum provedor informa limites de uso.",
   "bd552766bcbbe3b3": "App desktop",
   "d34613bf880c6c24": "Nada para atualizar",
   "9f1635a2f4fa4dad": [
