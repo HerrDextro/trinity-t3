@@ -1,10 +1,23 @@
 import { heldPullRequestListEntriesAtom } from "@t3tools/client-runtime/state/pull-requests";
+import {
+  type EnvironmentPullRequestEntry,
+  type MergedPullRequestList,
+  comparePullRequestsByRecency,
+  rememberPullRequestHosts,
+  resetPullRequestHosts,
+  type PullRequestHostRead,
+} from "@t3tools/client-runtime/pull-request-list-merge";
 import { AsyncResult, Atom } from "effect/reactivity";
-import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
+import {
+  pullRequestAuthenticationSettingsProvider,
+  sourceControlClients,
+} from "@t3tools/client-runtime/source-control-clients";
 import {
   applyPullRequestFilterChange,
   pullRequestMenuFilters,
 } from "@t3tools/client-runtime/pull-request-query";
+import { parsePullRequestReference } from "@t3tools/client-runtime/pull-request-link-input";
+import { parsePullRequestAnchor } from "@t3tools/shared/pullRequestAnchor";
 import { Spinner } from "~/components/ui/spinner";
 import { sortProjectsByGroupOrder } from "@t3tools/client-runtime/state/project-grouping";
 import { resolveEnvironmentMachineKind } from "@t3tools/contracts";
@@ -19,7 +32,7 @@ import type {
   PullRequestSummary,
 } from "@t3tools/contracts";
 import { useAtomValue } from "@effect/atom-react";
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { LayersIcon, Plug2Icon } from "lucide-react";
 import { part, plural, T, useGT, useMessages } from "gt-react";
 
@@ -42,8 +55,6 @@ import {
   pullRequestListAnsweredEmpty,
   rankPullRequestMatches,
   pullRequestStatsRefreshBatches,
-  type EnvironmentPullRequestEntry,
-  type MergedPullRequestList,
   type PullRequestDiffStats,
   type PullRequestStatsBatch,
   type PullRequestStatsPolicy,
@@ -53,7 +64,6 @@ import {
   pullRequestOverrideAfterAction,
   reusePullRequestEntries,
   settlePullRequestOverrides,
-  comparePullRequestsByRecency,
   largestPullRequestReadCount,
   samePullRequestListCursors,
 } from "./pullRequestList.logic";
@@ -128,6 +138,7 @@ import {
 import { useSidebarProjectGroups } from "~/hooks/useSidebarProjectGroups";
 import {
   pullRequestEnvironment,
+  withObservedMergeability,
   usePullRequestHostList,
   usePullRequestListStats,
   restoredPullRequestList,
@@ -137,12 +148,9 @@ import {
 } from "~/state/pullRequests";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { primaryServerKeybindingsAtom } from "~/state/server";
+import { usePrimaryEnvironmentId } from "~/state/environments";
+import { pullRequestLinkPanelTarget } from "~/lib/openPullRequestLink";
 import { getSourceControlPresentationForKind } from "~/sourceControlPresentation";
-import {
-  rememberPullRequestHosts,
-  resetPullRequestHosts,
-  type PullRequestHostRead,
-} from "./pullRequestProjectAssignment.logic";
 
 import { TYPE_TO_FOCUS_FLOATING_LAYER_SELECTOR } from "../chat/composerFocusRedirect";
 
@@ -191,7 +199,8 @@ function usePendingListEntries(
           reader = heldPullRequestListEntriesAtom(entry.environmentId, input, [entry]);
           readers.set(key, reader);
         }
-        return AsyncResult.getOrElse(get(reader), () => []);
+        const [row] = AsyncResult.getOrElse(get(reader), () => []);
+        return row === undefined ? [] : [withObservedMergeability(get, entry.environmentId, row)];
       }),
     ),
   );
@@ -212,6 +221,7 @@ export function PullRequestsPage() {
   const navigate = useNavigate({ from: "/pull-requests" });
   const inSplitPane = splitPane !== null;
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
+  const primaryEnvironmentId = usePrimaryEnvironmentId();
   const [hostReads, setHostReads] = useState<ReadonlyMap<EnvironmentId, PullRequestHostRead>>(
     () => new Map(),
   );
@@ -994,6 +1004,42 @@ export function PullRequestsPage() {
     });
   };
 
+  // A pasted pull request URL opens it, as a click on that link would, instead of searching its text.
+  const openPullRequestReference = (query: string) => {
+    const reference = parsePullRequestReference(query);
+    if (reference === null || rightPanelRef === null) return false;
+    const target = pullRequestLinkPanelTarget({
+      url: reference,
+      environmentId: scopedEnvironmentId ?? undefined,
+      projectId: scopedProjectId,
+      primaryEnvironmentId,
+      lendHostProject: true,
+    });
+    if (target === null) return false;
+    const selection = {
+      environmentId: target.project.environmentId,
+      projectId: target.project.id,
+      repository: target.repository,
+      number: target.number,
+      ...(target.host === undefined ? {} : { host: target.host }),
+    };
+    useRightPanelStore.getState().openPullRequest(rightPanelRef, {
+      ...selection,
+      url: reference,
+      ...(parsePullRequestAnchor(reference) === null ? {} : { revealUrl: reference }),
+    });
+    writePullRequestListPreferences(pullRequestListPreferences({ ...search, q: undefined }));
+    updateSearch({
+      q: undefined,
+      repository: selection.repository,
+      number: selection.number,
+      selectedProjectId: selection.projectId,
+      selectedEnvironmentId: selection.environmentId,
+      selectedHost: selection.host,
+    });
+    return true;
+  };
+
   const searchInput = (
     <PullRequestSearchInput
       value={search.q ?? ""}
@@ -1001,12 +1047,15 @@ export function PullRequestsPage() {
       placeholder={gt`Search pull requests, or label:bug`}
       busy={typedQuery.length > 0 && (!querySettled || showingCarried)}
       onChange={(query) => updateListScope({ q: query || undefined })}
-      onSubmit={submitQuery}
+      onSubmit={(query) => openPullRequestReference(query) || submitQuery(query)}
     />
   );
   const listError = listQuery.error
     ? `${environmentLabels.get(listQuery.error.environmentId) || gt`Environment`}: ${listQuery.error.message}`
     : null;
+  const settingsEnvironmentId = pullRequestAuthenticationSettingsProvider(listQuery.error?.failure)
+    ? listQuery.error?.environmentId
+    : undefined;
   const carriedToNothing =
     shownCount === 0 &&
     typedQuery.length === 0 &&
@@ -1037,6 +1086,7 @@ export function PullRequestsPage() {
       ) : listError && shownCount === 0 ? (
         <PullRequestsUnavailableState
           error={listError}
+          {...(settingsEnvironmentId === undefined ? {} : { settingsEnvironmentId })}
           refreshing={listQuery.isPending}
           onRetry={listQuery.retry}
         />
@@ -1068,9 +1118,22 @@ export function PullRequestsPage() {
       {listError && shownCount > 0 ? (
         <div className="flex items-center justify-between gap-3 rounded-lg border border-warning/30 bg-warning-surface px-3 py-2 text-xs">
           <span>{gt`${{ error: listError }} Showing the last pull requests loaded.`}</span>
-          <Button size="xs" variant="outline" onClick={listQuery.retry}>
-            <T>Retry</T>
-          </Button>
+          <div className="flex shrink-0 items-center gap-2">
+            {settingsEnvironmentId ? (
+              <Button
+                size="xs"
+                variant="outline"
+                render={
+                  <Link to="/settings/source-control" search={{ machine: settingsEnvironmentId }} />
+                }
+              >
+                {gt`Open settings`}
+              </Button>
+            ) : null}
+            <Button size="xs" variant="outline" onClick={listQuery.retry}>
+              <T>Retry</T>
+            </Button>
+          </div>
         </div>
       ) : null}
       {listData?.truncated && entries.length > 0 ? (

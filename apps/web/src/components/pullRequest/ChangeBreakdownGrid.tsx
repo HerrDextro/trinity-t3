@@ -14,9 +14,11 @@ export const CHANGED_FILE_KIND_LABELS = {
 type DiffTotals = { additions: number; deletions: number };
 
 export function ChangeBreakdownGrid({
+  formatCount = formatDiffCount,
   breakdown,
   total,
 }: {
+  formatCount?: typeof formatDiffCount;
   breakdown: NonNullable<PullRequestChangeBreakdown>;
   total?: DiffTotals;
 }) {
@@ -29,6 +31,7 @@ export function ChangeBreakdownGrid({
           const { additions, deletions } = breakdown[kind];
           return additions === 0 && deletions === 0 ? null : (
             <BreakdownRow
+              formatCount={formatCount}
               key={kind}
               label={m(CHANGED_FILE_KIND_LABELS[kind])}
               additions={additions}
@@ -41,6 +44,7 @@ export function ChangeBreakdownGrid({
         <>
           <div className="col-span-3 border-t border-border" />
           <BreakdownRow
+            formatCount={formatCount}
             label={gt({ context: "sum of changed lines" })`Total`}
             additions={total.additions}
             deletions={total.deletions}
@@ -51,7 +55,12 @@ export function ChangeBreakdownGrid({
   );
 }
 
-function BreakdownRow({ label, additions, deletions }: DiffTotals & { label: string }) {
+function BreakdownRow({
+  label,
+  additions,
+  deletions,
+  formatCount,
+}: DiffTotals & { label: string; formatCount: typeof formatDiffCount }) {
   const gt = useGT();
   return (
     <>
@@ -60,10 +69,10 @@ function BreakdownRow({ label, additions, deletions }: DiffTotals & { label: str
         <span className="sr-only">{gt`${{ additions }} additions, ${{ deletions }} deletions`}</span>
       </span>
       <span aria-hidden="true" className="text-right text-diff-addition-foreground">
-        +{formatDiffCount(additions)}
+        +{formatCount(additions)}
       </span>
       <span aria-hidden="true" className="text-right text-diff-deletion">
-        -{formatDiffCount(deletions)}
+        -{formatCount(deletions)}
       </span>
     </>
   );

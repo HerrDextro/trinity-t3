@@ -7,7 +7,7 @@ import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { useEffect, useRef, useState } from "react";
 
-import { inlineMarkdownUnitMarks } from "~/composer-rich-text";
+import { inlineMarkdownUnitMarks } from "@t3tools/client-runtime/composer-editor/rich-text";
 import { useStableCallback } from "~/hooks/useStableCallback";
 import { useProject } from "~/state/entities";
 import { IssueLinkPreviewFallback } from "../issue/IssueLinkPreview";

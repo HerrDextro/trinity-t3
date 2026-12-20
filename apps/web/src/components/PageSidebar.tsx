@@ -42,7 +42,7 @@ export function PageSidebar({ header, children }: { header: ReactNode; children:
       >
         {children}
       </SidebarContent>
-      {inSplitPane ? null : <SidebarChromeFooter />}
+      {inSplitPane ? null : <SidebarChromeFooter isElectron={isElectron} />}
     </>,
     slot,
   );

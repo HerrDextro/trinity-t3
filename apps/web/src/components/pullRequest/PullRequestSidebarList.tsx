@@ -6,7 +6,8 @@ import { ProjectFavicon, type ProjectFaviconProject } from "~/components/Project
 import { RelativeTime } from "~/components/RelativeTime";
 import { cn } from "~/lib/utils";
 
-import { pullRequestEntryKey, type EnvironmentPullRequestEntry } from "./pullRequestList.logic";
+import type { EnvironmentPullRequestEntry } from "@t3tools/client-runtime/pull-request-list-merge";
+import { pullRequestEntryKey } from "./pullRequestList.logic";
 import { PullRequestRowGlyph } from "./PullRequestListRow";
 import { PullRequestGlyph } from "./pullRequestIcons";
 import { PullRequestTitleText } from "./PullRequestTitleText";

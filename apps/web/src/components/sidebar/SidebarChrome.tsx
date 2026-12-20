@@ -1,10 +1,12 @@
 import type { MouseEvent, ReactNode } from "react";
 import { useGT } from "gt-react";
 import { memo } from "react";
+import { useAtomValue } from "@effect/atom-react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 
 import { useEnvironmentIdentificationMode } from "../../hooks/useSettings";
 import { useHiddenNavigationEntries } from "../../hooks/useHiddenNavigationEntries";
+import { hasMcpFailuresAtom } from "../../state/presentation";
 import { cn } from "../../lib/utils";
 import { useIssuesSupported, usePullRequestsSupported } from "../../state/environments";
 import { T3Wordmark } from "../T3Wordmark";
@@ -196,6 +198,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   const section = useLocation({
     select: (location) => resolveSidebarSection(location.pathname),
   });
+  const hasMcpFailures = useAtomValue(hasMcpFailuresAtom);
   const pullRequestsSupported = usePullRequestsSupported();
   const issuesSupported = useIssuesSupported();
   const [hiddenEntries] = useHiddenNavigationEntries();
@@ -232,7 +235,8 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
         };
 
   return (
-    <SidebarMenu className="flex-row items-center">
+    // Keep room for undo and updates at the minimum sidebar width.
+    <SidebarMenu className="flex-row items-center @max-[14.5rem]:has-[[data-host-pressure]]:[&_[data-size=icon]]:max-w-6">
       <SidebarUtilityItem
         icon={<ChatSymbol className="size-4.5" />}
         label={gt`Chat`}
@@ -282,6 +286,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
       <div className="flex min-w-0 flex-1 items-center justify-end">
         <SidebarThreadUndoNotice />
         <SidebarUpdatePill />
+        <SidebarHostPressureWarning />
       </div>
       {!hiddenEntries.includes("usage") ? (
         <SidebarUtilityItem
@@ -292,7 +297,17 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
         />
       ) : null}
       <SidebarUtilityItem
-        icon={<SettingsSymbol className="size-4.5" />}
+        icon={
+          <>
+            <SettingsSymbol className="size-4.5" />
+            {hasMcpFailures ? (
+              <span
+                aria-hidden
+                className="absolute right-1 top-1 size-2 rounded-full bg-warning ring-2 ring-sidebar"
+              />
+            ) : null}
+          </>
+        }
         label={gt`Settings`}
         isActive={section === "settings"}
         onClick={go(() => navigate({ to: "/settings" }))}
@@ -301,16 +316,21 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   );
 });
 
-export const SidebarChromeFooter = memo(function SidebarChromeFooter() {
+export const SidebarChromeFooter = memo(function SidebarChromeFooter({
+  isElectron,
+}: {
+  isElectron: boolean;
+}) {
   return (
-    <SidebarFooter>
+    <SidebarFooter className="@container">
       {/* Half the footer's gap: the icon buttons below already have space above their icons. */}
       <div className="-mb-1 flex flex-col gap-2 empty:hidden">
-        <SidebarHostPressureWarning />
         <SidebarProviderUpdatePill />
         <SidebarUpdateArchitectureWarning />
       </div>
-      <SidebarUtilityMenu />
+      <div className={cn(isElectron && "drag-region")}>
+        <SidebarUtilityMenu />
+      </div>
     </SidebarFooter>
   );
 });

@@ -41,10 +41,10 @@ import { useAtomCommand } from "~/state/use-atom-command";
 import { buildThreadRouteParams } from "~/threadRoutes";
 import { useUiStateStore } from "~/uiStateStore";
 import { ProjectScopePicker } from "../ProjectScopePicker";
+import type { EnvironmentPullRequestEntry } from "@t3tools/client-runtime/pull-request-list-merge";
 import {
   groupPullRequestsByInvolvement,
   pullRequestDiffStatKey,
-  type EnvironmentPullRequestEntry,
 } from "../pullRequest/pullRequestList.logic";
 import { PullRequestSearchInput } from "../pullRequest/PullRequestListFilters";
 import { readPullRequestListPreferences } from "../pullRequest/pullRequestListPreferences";

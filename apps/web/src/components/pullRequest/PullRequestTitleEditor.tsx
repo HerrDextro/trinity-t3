@@ -1,11 +1,10 @@
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId, PullRequestDetail, PullRequestRef } from "@t3tools/contracts";
-import { msg, T, useGT, select } from "gt-react";
+import { useMessages, msg, T, useGT, select } from "gt-react";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 
-import { m } from "~/i18n/messages";
 import { textDirection } from "~/textDirection";
 import { pullRequestEnvironment } from "~/state/pullRequests";
 import { useAtomCommand } from "~/state/use-atom-command";
@@ -39,6 +38,7 @@ export function PullRequestTitleEditor({
   /** The page's heading, which wraps instead of truncating. */
   large?: boolean;
 }) {
+  const m = useMessages();
   const update = useAtomCommand(pullRequestEnvironment.update, { reportFailure: false });
   const [titleScope, setTitleScope] = useState<{
     readonly pullRequestKey: string;
@@ -86,7 +86,9 @@ export function PullRequestTitleEditor({
             <h1
               className={cn(
                 "min-w-0 flex-1 font-semibold",
-                large ? "text-2xl leading-tight" : "truncate text-base leading-snug",
+                large
+                  ? "text-2xl leading-tight"
+                  : "line-clamp-2 wrap-anywhere text-base leading-snug",
               )}
               dir={textDirection(detail.title)}
             >
@@ -122,6 +124,7 @@ export function PullRequestTitleEditor({
         size="sm"
         disabled={titleSaving}
         value={titleDraft}
+        dir={textDirection(titleDraft) ?? "auto"}
         aria-label={gt`${select(
           { term: changeRequestTermKind(sourceControlClients.get(detail.provider).changeRequest) },
           {

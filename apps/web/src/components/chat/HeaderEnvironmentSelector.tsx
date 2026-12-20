@@ -59,8 +59,13 @@ export function HeaderEnvironmentSelector(props: {
     <div className="flex shrink-0 items-center gap-2 pe-2 text-sm sm:gap-3 sm:pe-3 [-webkit-app-region:no-drag]">
       <Menu>
         <MenuTrigger
-          className="-mx-1.5 flex min-w-0 max-w-48 cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 font-medium text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-accent data-popup-open:text-foreground"
           aria-label={gt`Machine: ${{ machine: props.autoEnvironmentLabel ?? active.label }}`}
+          render={
+            <button
+              type="button"
+              className="-mx-1.5 flex min-w-0 max-w-48 cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 font-medium text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-popup-open:bg-accent data-popup-open:text-foreground"
+            />
+          }
         >
           {props.autoEnvironmentLabel ? (
             <ScaleIcon className="size-3.5 shrink-0" aria-hidden />

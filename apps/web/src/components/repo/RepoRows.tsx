@@ -13,7 +13,7 @@ import { useState, type MouseEvent, type ReactNode } from "react";
 
 import { cn } from "~/lib/utils";
 import { IssueStateGlyph } from "../issue/issuePresentation";
-import type { EnvironmentPullRequestEntry } from "../pullRequest/pullRequestList.logic";
+import type { EnvironmentPullRequestEntry } from "@t3tools/client-runtime/pull-request-list-merge";
 import { PullRequestRowGlyph } from "../pullRequest/PullRequestListRow";
 import {
   PullRequestActorAvatar,
