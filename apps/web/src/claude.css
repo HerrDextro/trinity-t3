@@ -1,0 +1,83 @@
+/*
+ * claude: warm gray and orange, layered over ruby.css.
+ *
+ * ruby.css sends every color through a --ru-* value, so this file only redefines those. Keep the
+ * overrides here: ruby.css then merges cleanly when the fork updates. Loaded after ruby.css with
+ * the same selectors, so the later file wins.
+ */
+
+html:root {
+  /* Button fill. Claude's #d97757 is too light behind white text (3.1:1); this is above 4.5:1. */
+  --ru-ruby: #b95736;
+  --ru-ruby-deep: #a34a2c;
+  --ru-ink: 61 57 41;
+
+  --ru-ground: #faf9f5;
+  --ru-field: #f0eee6;
+  --ru-raised: #ffffff;
+  --ru-float: #ffffff;
+  --ru-message: #f0eee6;
+  --ru-fg: #141413;
+  --ru-fg-2: #5e5d59;
+  --ru-fg-3: #6b6a64;
+  --ru-accent-fg: #a94a28;
+
+  /* Crimson, so an error does not read as the orange accent. */
+  --ru-error: #c4313f;
+  --ru-error-fg: #a8232f;
+  --ru-success: #4a8f45;
+  --ru-success-fg: #2f6b2b;
+  --ru-warning: #d9a03c;
+  --ru-warning-fg: #805209;
+  --ru-info: #3b7cc9;
+  --ru-info-fg: #235fa8;
+}
+
+html:root.dark {
+  --ru-ink: 0 0 0;
+  --ru-ground: #262624;
+  --ru-field: #1f1e1d;
+  --ru-raised: #30302e;
+  --ru-float: #30302e;
+  --ru-message: #1a1918;
+  --ru-fg: #faf9f5;
+  --ru-fg-2: #c2c0b6;
+  --ru-fg-3: #9c9a92;
+  --ru-accent-fg: #e08a6b;
+
+  --ru-hover: rgb(250 249 245 / 6%);
+  --ru-fill: rgb(250 249 245 / 5%);
+  --ru-line: rgb(250 249 245 / 9%);
+  --ru-input: rgb(250 249 245 / 14%);
+  --ru-row-active: rgb(250 249 245 / 10%);
+
+  /* Ruby's near-black rings suit its near-black ground; on gray they need a lighter hand. */
+  --ru-field-shadow: inset 0 1px 2px rgb(0 0 0 / 18%), inset 0 0 0 1px rgb(250 249 245 / 7%);
+  --ru-raised-shadow:
+    inset 0 0 0 1px rgb(250 249 245 / 9%), 0 1px 2px 0 rgb(0 0 0 / 18%),
+    0 4px 12px -4px rgb(0 0 0 / 28%);
+  --ru-float-shadow:
+    inset 0 0 0 1px rgb(250 249 245 / 10%), 0 2px 4px 0 rgb(0 0 0 / 18%),
+    0 20px 40px -12px rgb(0 0 0 / 50%);
+
+  --ru-error: #d9505c;
+  --ru-error-fg: #f28b8b;
+  --ru-success-fg: #8fc48a;
+  --ru-warning-fg: #dcb05f;
+  --ru-info: #4d8fdb;
+  --ru-info-fg: #84b4ee;
+}
+
+/* The stock terminal cursor and selection are blue. */
+html:root,
+html:root.dark {
+  --terminal-cursor: var(--ru-accent-fg);
+  --terminal-selection-background: color-mix(in srgb, var(--ru-accent-fg) 26%, transparent);
+}
+
+/* Claude's sidebar is darker than the conversation; Ruby's dark frame is lighter. */
+@media (min-width: 48rem) {
+  html.dark [data-slot="sidebar-wrapper"]:has([data-chat-header], [data-page-header]) {
+    --chat-frame: var(--ru-field);
+  }
+}
