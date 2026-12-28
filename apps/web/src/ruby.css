@@ -587,6 +587,31 @@ html:root .chat-markdown .chat-markdown-codeblock pre {
   height: min(40%, 22rem);
 }
 
+/* Planets have to stay round, so the sky keeps its proportions and a taller box shows more of it.
+   The stars thin out towards the top instead of stopping at an edge. */
+[data-environment-art="cosmos"] {
+  height: min(75%, 40rem);
+  mask-image:
+    var(--art-mask, linear-gradient(transparent, transparent)),
+    linear-gradient(
+      to right,
+      black calc(50% - var(--art-lane) / 2 - 8rem),
+      var(--art-dim) calc(50% - var(--art-lane) / 2 + 3rem),
+      var(--art-dim) calc(50% + var(--art-lane) / 2 - 3rem),
+      black calc(50% + var(--art-lane) / 2 + 8rem)
+    ),
+    linear-gradient(transparent, black 35%);
+  mask-size:
+    cover,
+    100% 100%,
+    100% 100%;
+  mask-position: bottom;
+}
+
+[data-environment-art="cosmos"][data-panorama] {
+  height: min(80%, 44rem);
+}
+
 /* Composer attachments sit tucked behind the card's top edge, showing a strip of each tile. Hover
    or focus lifts the row out, and the tile under the pointer grows the most, like a dock. */
 [data-composer-attachment-tray] {

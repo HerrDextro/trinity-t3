@@ -14,6 +14,7 @@ const EMPTY_CAPABILITIES: ModelCapabilities = createModelCapabilities({
   optionDescriptors: [],
 });
 const DEFAULT_DRIVER_KIND = ProviderDriverKind.make("codex");
+const CLAUDE_DRIVER_KIND = ProviderDriverKind.make("claudeAgent");
 const RUNTIME_MODEL_CATALOG_DRIVERS: ReadonlySet<string> = new Set([
   "codex",
   "opencode",
@@ -93,11 +94,33 @@ export function getProviderModelCapabilities(
 ): ModelCapabilities {
   const slug = resolveSelectableModel(provider, model, models);
   const selectedModel = models.find((candidate) => candidate.slug === slug);
-  const caps = selectedModel?.capabilities ?? EMPTY_CAPABILITIES;
+  const caps = withForkEffortLabels(provider, selectedModel?.capabilities ?? EMPTY_CAPABILITIES);
   if (includePlanAgent) {
     return caps;
   }
   return withoutPlanAgentOption(caps);
+}
+
+/** This fork's name for Claude's top effort level. Only the label changes; the level sent stays `max`. */
+export function withForkEffortLabels(
+  provider: ProviderDriverKind,
+  caps: ModelCapabilities,
+): ModelCapabilities {
+  if (provider !== CLAUDE_DRIVER_KIND || !caps.optionDescriptors) return caps;
+  return {
+    ...caps,
+    optionDescriptors: caps.optionDescriptors.map((descriptor) =>
+      descriptor.type === "select" && descriptor.id === "effort"
+        ? {
+            ...descriptor,
+            options: descriptor.options.map((option) =>
+              // oxlint-disable-next-line t3code/no-untranslated-copy -- a nickname, the same in every language
+              option.id === "max" ? { ...option, label: "MEGA COOK" } : option,
+            ),
+          }
+        : descriptor,
+    ),
+  };
 }
 
 function withoutPlanAgentOption(caps: ModelCapabilities): ModelCapabilities {

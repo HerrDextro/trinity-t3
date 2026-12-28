@@ -358,6 +358,7 @@ import {
 } from "../state/entities";
 import { useEnvironmentShellHasSnapshot } from "../state/shell";
 import { EnvironmentArt } from "./chat/EnvironmentArt";
+import { withForkEffortLabels } from "../providerModels";
 import { HeaderEnvironmentSelector } from "./chat/HeaderEnvironmentSelector";
 import { isLocalMachineTarget } from "../connection/desktopLocal";
 import { ComposerChanges, ComposerSubagents } from "./chat/ComposerActivity";
@@ -1546,7 +1547,7 @@ export default function ChatView(props: ChatViewProps) {
   const activeEnvironment =
     activeThread == null ? null : (environmentById.get(activeThread.environmentId) ?? null);
   const target = activeEnvironment?.entry.target;
-  const scene = target ? (isLocalMachineTarget(target) ? "meadow" : "clouds") : null;
+  const scene = target ? (isLocalMachineTarget(target) ? "meadow" : "cosmos") : null;
   const activeEnvironmentUnavailable =
     activeEnvironment !== null && activeEnvironment.connection.phase !== "connected";
   const activeEnvironmentUnavailableLabel = activeEnvironment?.label ?? null;
@@ -2238,7 +2239,14 @@ export default function ChatView(props: ChatViewProps) {
       ? null
       : formatModelSelectionEffort(
           activeThread.modelSelection,
-          providerSubagentModels,
+          selectedProviderEntry
+            ? providerSubagentModels.map((model) => ({
+                ...model,
+                capabilities:
+                  model.capabilities &&
+                  withForkEffortLabels(selectedProviderEntry.driverKind, model.capabilities),
+              }))
+            : providerSubagentModels,
           reportedModelSelection,
         );
   const [composerControlsHost, setComposerControlsHost] = useState<HTMLDivElement | null>(null);

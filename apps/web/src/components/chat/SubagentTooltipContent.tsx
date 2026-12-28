@@ -12,6 +12,7 @@ import {
   subagentDetailPreview,
 } from "@t3tools/client-runtime/state/subagent-display";
 import { formatSelectedEffort } from "@t3tools/client-runtime/state/thread-execution";
+import { withForkEffortLabels } from "~/providerModels";
 import { resolveSelectableModel } from "@t3tools/shared/model";
 import { getTraitsSpeedDisplay, TraitsSpeedIcon } from "./TraitsSpeed";
 import { useGT, useMessages } from "gt-react";
@@ -81,7 +82,9 @@ export function SubagentTooltipContent(props: {
       : undefined;
   const effort = formatSelectedEffort(
     matchingSelection,
-    providerModel?.capabilities?.optionDescriptors,
+    provider && providerModel?.capabilities
+      ? withForkEffortLabels(provider.driver, providerModel.capabilities).optionDescriptors
+      : undefined,
   );
   const speed = provider
     ? providerModel?.capabilities?.optionDescriptors

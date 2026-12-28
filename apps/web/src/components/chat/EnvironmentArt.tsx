@@ -1,25 +1,28 @@
 import { type CSSProperties, useEffect, useState } from "react";
-import clouds from "~/assets/clouds.png";
+import cosmos from "~/assets/cosmos.png";
 import meadow from "~/assets/meadow.png";
 
-type Scene = "meadow" | "clouds";
-/** Each scene image is already drawn in its scene's shape: a valley of grass or a bank of cloud. */
-const sceneImages = { meadow, clouds };
+type Scene = "meadow" | "cosmos";
+/** Each scene image is already drawn in its scene's shape: a valley of grass or planets among stars. */
+const sceneImages = { cosmos, meadow };
 
 /** Glyph cells, in CSS pixels. Small cells keep the photo's detail. */
 const cellWidth = 4;
 const cellHeight = 6;
 const columns = 400;
 /** Below this brightness a cell stays empty, so shadow stays black and only lit shapes show. */
-const inkFloor = { meadow: 34, clouds: 45 };
-/** The art is squashed this much vertically, so it stays a low band along the bottom. */
-const squash = 1.5;
+const inkFloor = { meadow: 34, cosmos: 45 };
+/**
+ * How much each image is squashed vertically: the meadow into a low band. The cosmos is drawn with
+ * one pixel per glyph cell, so it is stretched by the cell's shape and its planets come out round.
+ */
+const squash = { meadow: 1.5, cosmos: cellWidth / cellHeight };
 
 /** The scene as glyphs, white with their brightness as alpha, for CSS to use as a mask. */
 function renderScene(image: HTMLImageElement, scene: Scene): string | null {
-  // Rows follow the image's own shape, squashed a little, so each photo keeps its proportions.
+  // Rows follow the image's own shape, squashed by the scene's own amount.
   const rows = Math.round(
-    (columns * cellWidth * image.naturalHeight) / (image.naturalWidth * cellHeight * squash),
+    (columns * cellWidth * image.naturalHeight) / (image.naturalWidth * cellHeight * squash[scene]),
   );
   const sample = document.createElement("canvas");
   sample.width = columns;
